@@ -4,6 +4,10 @@
   const nameElement = document.querySelector(".reporter-user-name");
   const avatar = document.querySelector(".reporter-avatar");
   const reportList = document.getElementById("officer-report-list");
+  const pagination = document.getElementById("officer-report-pagination");
+  const pageSize = 10;
+  let assignedIncidents = [];
+  let currentPage = 1;
   const endpoint = "../../backend/public/auth/incidents.php";
   if (!nameElement || !avatar || !reportList) return;
 
@@ -35,7 +39,32 @@
     if (target) target.textContent = String(value);
   };
 
+  function renderPage() {
+    const totalPages = Math.max(1, Math.ceil(assignedIncidents.length / pageSize));
+    currentPage = Math.min(Math.max(1, currentPage), totalPages);
+    const start = (currentPage - 1) * pageSize;
+    const visibleIncidents = assignedIncidents.slice(start, start + pageSize);
+    reportList.replaceChildren(...visibleIncidents.map(renderIncident));
+
+    if (!pagination) return;
+    pagination.hidden = assignedIncidents.length <= pageSize;
+    pagination.querySelector(".officer-pagination-count").textContent =
+      `Showing ${start + 1}–${Math.min(start + pageSize, assignedIncidents.length)} of ${assignedIncidents.length} reports`;
+    pagination.querySelector(".officer-pagination-page").textContent =
+      `${currentPage} / ${totalPages}`;
+    pagination.querySelector('[data-page="prev"]').disabled = currentPage <= 1;
+    pagination.querySelector('[data-page="next"]').disabled = currentPage >= totalPages;
+  }
+
+  pagination?.addEventListener("click", (event) => {
+    const direction = event.target.closest("button")?.dataset.page;
+    if (direction === "prev") currentPage -= 1;
+    if (direction === "next") currentPage += 1;
+    renderPage();
+  });
+
   async function loadIncidents() {
+    if (pagination) pagination.hidden = true;
     reportList.replaceChildren(
       Object.assign(document.createElement("p"), {
         className: "officer-empty-state",
@@ -55,6 +84,8 @@
       if (!response.ok || !result.ok)
         throw new Error(result.message || "Unable to load assigned reports.");
       const incidents = result.incidents || [];
+      assignedIncidents = incidents;
+      currentPage = 1;
       const active = incidents.filter(
         (incident) => incident.status !== "Resolved",
       );
@@ -75,6 +106,7 @@
       );
       setStat("officer-queue-count", `${active.length} Active`);
       if (!incidents.length) {
+        assignedIncidents = [];
         reportList.replaceChildren(
           Object.assign(document.createElement("p"), {
             className: "officer-empty-state",
@@ -83,8 +115,9 @@
         );
         return;
       }
-      reportList.replaceChildren(...incidents.map(renderIncident));
+      renderPage();
     } catch (error) {
+      if (pagination) pagination.hidden = true;
       reportList.replaceChildren(
         Object.assign(document.createElement("p"), {
           className: "officer-empty-state is-error",

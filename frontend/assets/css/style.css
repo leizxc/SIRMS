@@ -539,7 +539,7 @@ nav.links .mega-footer a:first-child:hover {
   align-items: center;
   padding: 64px 0;
   color: #fff;
-  background: #101a2e url("../images/smdsmad.png") center / cover
+  background: #101a2e url("../images/MGT_Training_01.jpg") center / cover
     no-repeat;
 }
 
@@ -573,11 +573,23 @@ nav.links .mega-footer a:first-child:hover {
 }
 
 .page-nav > a[aria-current="page"],
-.landing-page-nav > a.active,
-.landing-page-nav > a[aria-current="location"] {
+.landing-page-nav > a.active {
+  position: relative;
   color: #1d4ed8;
   font-weight: 700;
-  border-bottom: 2px solid #2563eb !important;
+}
+
+.page-nav > a[aria-current="page"]::after,
+.landing-page-nav > a.active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: #2563eb;
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.65);
 }
 
 .eyebrow {
@@ -5846,7 +5858,9 @@ section.tinted {
   border: 2px solid #fff;
   border-radius: 50%;
   background: #3b82f6;
-  box-shadow: 0 0 8px 2px rgba(59, 130, 246, 0.55), 0 0 18px rgba(59, 130, 246, 0.42);
+  box-shadow:
+    0 0 8px 2px rgba(59, 130, 246, 0.55),
+    0 0 18px rgba(59, 130, 246, 0.42);
   content: "";
 }
 .contact-orbit-two {
@@ -5864,7 +5878,9 @@ section.tinted {
   border: 2px solid #fff;
   border-radius: 50%;
   background: #60a5fa;
-  box-shadow: 0 0 7px 2px rgba(59, 130, 246, 0.5), 0 0 14px rgba(59, 130, 246, 0.36);
+  box-shadow:
+    0 0 7px 2px rgba(59, 130, 246, 0.5),
+    0 0 14px rgba(59, 130, 246, 0.36);
   content: "";
 }
 @keyframes orbit-forward {
@@ -6152,5 +6168,17 @@ section.tinted {
   .contact-orbit-one,
   .contact-orbit-two {
     animation: none;
+  }
+}
+
+/* Landing page call-to-action layout */
+.hero-ctas > .btn {
+  min-height: 48px;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .hero-ctas > .btn {
+    width: 100%;
   }
 }

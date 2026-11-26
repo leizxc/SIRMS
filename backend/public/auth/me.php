@@ -27,7 +27,7 @@ try {
     require_once __DIR__ . '/../../config/database.php';
     $pdo = database_connection();
     $query = $pdo->prepare(
-        'SELECT first_name, last_name, role FROM users
+        'SELECT first_name, last_name, email, role FROM users
          WHERE id = :id AND is_active = 1 LIMIT 1'
     );
     $query->execute(['id' => $userId]);
@@ -41,6 +41,7 @@ try {
         'ok' => true,
         'first_name' => $user['first_name'],
         'last_name' => $user['last_name'],
+        'email' => $user['email'],
         'role' => $user['role'],
     ]);
 } catch (Throwable $error) {

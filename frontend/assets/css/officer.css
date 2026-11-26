@@ -205,7 +205,227 @@
   opacity: 0.65;
   cursor: wait;
 }
+
+/* Officer dashboard visual refinement */
+.officer-shell .reporter-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+}
+.officer-shell .officer-stat,
+.officer-shell .officer-queue {
+  border: 1px solid #e8edf3;
+  border-left: 4px solid #cbd5e1;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.03);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+.officer-shell .officer-stat:hover,
+.officer-shell .officer-queue:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.08),
+    0 2px 5px rgba(15, 23, 42, 0.04);
+}
+.officer-shell .workload-stat {
+  border-left-color: #3b82f6;
+}
+.officer-shell .critical-stat {
+  border-left-color: #ef4444;
+}
+.officer-shell .investigation-stat {
+  border-left-color: #6366f1;
+}
+.officer-shell .resolved-stat {
+  border-left-color: #10b981;
+}
+.officer-shell .officer-queue {
+  border-left-color: #3b82f6;
+}
+.officer-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #edf0f4;
+  color: #64748b;
+  font-size: 12px;
+}
+.officer-pagination[hidden] {
+  display: none;
+}
+.officer-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.officer-pagination-page {
+  min-width: 42px;
+  color: #344258;
+  font-weight: 700;
+  text-align: center;
+}
+.officer-pagination button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #344258;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.officer-pagination button:hover:not(:disabled) {
+  border-color: #b9cff5;
+  background: #f4f7ff;
+}
+.officer-pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.officer-shell .officer-stat {
+  min-height: 156px;
+  padding: 18px 18px 15px;
+}
+.officer-shell .officer-stat > strong {
+  order: 0;
+  color: #172437;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.officer-shell .officer-stat > strong.red-number {
+  color: #dc3545;
+}
+.officer-shell .officer-stat > strong.blue-number {
+  color: #3157b7;
+}
+.officer-shell .officer-stat > strong.green-number {
+  color: #087954;
+}
+.officer-shell .officer-stat h2 {
+  order: 1;
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.officer-shell .officer-stat-note {
+  order: 2;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.officer-shell .report-item {
+  border: 1px solid #e8edf3;
+  border-left: 4px solid #cbd5e1;
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.03);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+.officer-shell .report-item:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 7px 16px rgba(15, 23, 42, 0.07),
+    0 2px 4px rgba(15, 23, 42, 0.04);
+}
+.officer-shell .report-item:first-child {
+  border-left-color: #ef4444;
+}
+.officer-shell .ticket-id,
+.officer-shell .report-status {
+  min-height: 27px;
+  padding: 0 11px;
+  border-radius: 999px;
+  gap: 7px;
+}
+.officer-shell .ticket-id::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  content: "";
+}
+.officer-shell .report-status i {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  animation: officer-status-pulse 2.2s ease-out infinite;
+}
+.officer-shell .status-investigating {
+  color: #b42332;
+  background: #fff0f1;
+}
+.officer-shell .status-investigating i {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+.officer-shell .status-pending {
+  color: #8a5b0a;
+  background: #fff7e6;
+}
+.officer-shell .status-pending i {
+  background: #d99a22;
+  box-shadow: 0 0 0 3px rgba(217, 154, 34, 0.14);
+}
+.officer-shell .status-resolved {
+  color: #087450;
+  background: #e8f8f1;
+}
+.officer-shell .status-resolved i {
+  background: #10a66a;
+  box-shadow: 0 0 0 3px rgba(16, 166, 106, 0.14);
+}
+@keyframes officer-status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px currentColor;
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+    opacity: 0.78;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .officer-shell .officer-stat,
+  .officer-shell .officer-queue,
+  .officer-shell .report-item {
+    transition: none;
+  }
+  .officer-shell .report-status i {
+    animation: none;
+  }
+}
+
 @media (max-width: 600px) {
+  .officer-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .officer-pagination > div {
+    width: 100%;
+    justify-content: space-between;
+  }
   .officer-stats {
     grid-template-columns: 1fr 1fr;
   }

@@ -34,6 +34,16 @@
       const fullName = [firstName, lastName].filter(Boolean).join(" ");
 
       if (fullName) nameElement.textContent = fullName;
+      const menuName = document.querySelector(".profile-menu-name");
+      if (menuName && fullName) menuName.textContent = fullName;
+      const profileName = document.querySelector(".profile-dialog-name");
+      if (profileName && fullName) profileName.textContent = fullName;
+      const emailElements = document.querySelectorAll(
+        ".profile-menu-email, .profile-dialog-email",
+      );
+      emailElements.forEach((element) => {
+        element.textContent = result.email || "Email unavailable";
+      });
       const initials = [firstName, lastName]
         .filter(Boolean)
         .map((name) => Array.from(name)[0])

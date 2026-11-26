@@ -75,30 +75,24 @@
             class="reporter-stats officer-stats"
             aria-label="Officer workload overview"
           >
-            <article class="reporter-card officer-stat">
-              <span class="eyebrow">MY WORKLOAD</span>
-              <h2>Assigned Reports</h2>
+            <article class="reporter-card officer-stat workload-stat">
               <strong id="officer-stat-assigned">0</strong
-              ><span class="officer-stat-note">Reports assigned to you</span>
+              ><h2>My Workload</h2
+              ><span class="officer-stat-note">Assigned reports</span>
             </article>
-            <article class="reporter-card officer-stat">
-              <span class="eyebrow red-text">URGENT RESPONSE</span>
-              <h2>Critical Cases</h2>
+            <article class="reporter-card officer-stat critical-stat">
               <strong class="red-number" id="officer-stat-critical">0</strong
-              ><span class="officer-stat-note"
-                >Require immediate attention</span
-              >
+              ><h2>Critical Cases</h2
+              ><span class="officer-stat-note">Require immediate attention</span>
             </article>
-            <article class="reporter-card officer-stat">
-              <span class="eyebrow blue-text">IN PROGRESS</span>
-              <h2>Under Investigation</h2>
+            <article class="reporter-card officer-stat investigation-stat">
               <strong class="blue-number" id="officer-stat-progress">0</strong
+              ><h2>Under Investigation</h2
               ><span class="officer-stat-note">Currently being reviewed</span>
             </article>
-            <article class="reporter-card officer-stat">
-              <span class="eyebrow green-text">COMPLETED</span>
-              <h2>Resolved Reports</h2>
+            <article class="reporter-card officer-stat resolved-stat">
               <strong class="green-number" id="officer-stat-resolved">0</strong
+              ><h2>Resolved Reports</h2
               ><span class="officer-stat-note">Closed assignments</span>
             </article>
           </section>
@@ -203,6 +197,19 @@
                 </button>
               </article>
             </div>
+            <nav
+              class="officer-pagination"
+              id="officer-report-pagination"
+              aria-label="Assigned report pages"
+              hidden
+            >
+              <span class="officer-pagination-count" aria-live="polite"></span>
+              <div>
+                <button type="button" data-page="prev">Previous</button>
+                <span class="officer-pagination-page"></span>
+                <button type="button" data-page="next">Next</button>
+              </div>
+            </nav>
           </section>
 
           <section class="reporter-card officer-guidelines" id="guidelines">

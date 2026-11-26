@@ -15,6 +15,7 @@
     <script src="../assets/js/uppercase-inputs.js" defer></script>
     <script src="../assets/js/admin-notifications.js" defer></script>
     <script src="../assets/js/admin.js" defer></script>
+    <script src="../assets/js/admin-profile-menu.js" defer></script>
     <script src="../assets/js/reporters.js" defer></script>
     <script src="../assets/js/officers.js" defer></script>
     <script src="../assets/js/admin-tables.js" defer></script>
@@ -76,15 +77,11 @@
               aria-hidden="true"
             /><span>Plant Sector Management</span></a
           >
-          <a class="nav-item" href="login.html"
-            ><img
-              class="nav-icon"
-              src="../assets/icons/logout.png"
-              alt=""
-              aria-hidden="true"
-            /><span>Log Out</span></a
-          >
         </nav>
+        <a class="sidebar-logout" href="login.html" aria-label="Log out" title="Log out">
+          <img src="../assets/icons/logout.png" alt="" aria-hidden="true" />
+          <span>Log Out</span>
+        </a>
       </aside>
 
       <main class="main-area" id="dashboard">
@@ -94,12 +91,47 @@
             <p>Overview of incidents and safety operations.</p>
           </div>
           <div class="account-area">
-            <button class="profile-button" type="button">
-              <span class="avatar">AD</span
+            <button
+              class="profile-button"
+              id="profile-menu-trigger"
+              type="button"
+              aria-expanded="false"
+              aria-controls="profile-menu"
+            >
+              <span class="avatar">AD<span class="avatar-status" aria-label="Online"></span></span
               ><span class="user-name">Administrator</span>
+              <svg class="profile-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 7.5 5 5 5-5" />
+              </svg>
             </button>
+            <div class="profile-menu" id="profile-menu" hidden>
+              <div class="profile-menu-identity">
+                <span class="profile-menu-name">Administrator</span>
+                <span class="profile-menu-email">Loading email…</span>
+              </div>
+              <a class="profile-menu-link" href="#profile">My Profile</a>
+              <a class="profile-menu-logout" href="login.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-4 4-4-4-4m4 4H9" />
+                </svg>
+                <span>Log Out</span>
+              </a>
+            </div>
           </div>
         </header>
+
+        <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
+          <div class="profile-dialog-content">
+            <button class="profile-dialog-close" type="button" aria-label="Close profile">×</button>
+            <p class="profile-dialog-eyebrow">ACCOUNT</p>
+            <h2 id="profile-dialog-title">My Profile</h2>
+            <dl>
+              <div><dt>Name</dt><dd class="profile-dialog-name">Administrator</dd></div>
+              <div><dt>Email</dt><dd class="profile-dialog-email">Loading email…</dd></div>
+              <div><dt>Role</dt><dd>SafeSite Administrator</dd></div>
+            </dl>
+          </div>
+        </dialog>
 
         <div class="dashboard-content" id="dashboard-overview">
           <section
@@ -236,12 +268,12 @@
               <div class="stat-top">
                 <span>Active Plant Sectors</span
                 ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3 2.8 20h18.4L12 3Z" />
-                  <path d="M12 9v5m0 3h.01" />
+                  <path d="M3 21V8l6 3V8l6 3V4h6v17H3Z" />
+                  <path d="M7 15h2m3 0h2m3-7h1m-1 4h1m-1 4h1" />
                 </svg>
               </div>
               <strong id="dashboard-stat-sectors">0</strong
-              ><span class="status-pill red-pill">Registered locations</span>
+              ><span class="status-pill indigo-pill">Registered locations</span>
             </article>
           </section>
 
