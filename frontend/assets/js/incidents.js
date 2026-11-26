@@ -8,6 +8,9 @@
   );
   const dateMonth = document.getElementById("incident-date-month");
   const dateDay = document.getElementById("incident-date-day");
+  const quickStatus = document.getElementById("incident-quick-status");
+  const dateFrom = document.getElementById("incident-date-from");
+  const dateTo = document.getElementById("incident-date-to");
   const clearDates = document.getElementById("clear-incident-dates");
   const filterButtons = [
     ...document.querySelectorAll("#incidents .filters button"),
@@ -90,6 +93,9 @@
         .toLocaleLowerCase() || "all";
     const month = dateMonth?.value || "";
     const day = dateDay?.value || "";
+    const quick = quickStatus?.value || "all";
+    const from = dateFrom?.value || "";
+    const to = dateTo?.value || "";
     const incidentRows = [...rows.querySelectorAll("tr[data-incident-id]")];
     let visibleCount = 0;
     incidentRows.forEach((row) => {
@@ -102,12 +108,27 @@
       const reportDate = row.dataset.createdAt;
       const matchesDate =
         (!month || reportDate.startsWith(month)) &&
-        (!day || reportDate.slice(8, 10) === day);
-      row.hidden = !matchesSearch || !matchesFilter || !matchesDate;
+        (!day || reportDate.slice(8, 10) === day) &&
+        (!from || reportDate >= from) &&
+        (!to || reportDate <= to);
+      const matchesQuick =
+        quick === "all" ||
+        (quick === "open" && row.dataset.status !== "resolved") ||
+        (quick === "pending" && row.dataset.status === "pending") ||
+        (quick === "critical" && row.dataset.severity === "critical") ||
+        (quick === "resolved" && row.dataset.status === "resolved");
+      const visible = matchesSearch && matchesFilter && matchesDate && matchesQuick;
+      row.dataset.filteredOut = visible ? "0" : "1";
+      row.hidden = !visible;
       if (!row.hidden) visibleCount += 1;
     });
     const emptyRow = rows.querySelector("[data-filter-empty]");
-    if (emptyRow) emptyRow.style.display = visibleCount === 0 ? "" : "none";
+    if (emptyRow) {
+      const showEmpty = visibleCount === 0;
+      emptyRow.dataset.filteredOut = showEmpty ? "0" : "1";
+      emptyRow.hidden = !showEmpty;
+    }
+    rows.dispatchEvent(new Event("admin-table-filter"));
   }
 
   function render(incidents) {
@@ -345,6 +366,9 @@
     filterRows();
   });
   dateDay?.addEventListener("change", filterRows);
+  quickStatus?.addEventListener("change", filterRows);
+  dateFrom?.addEventListener("change", filterRows);
+  dateTo?.addEventListener("change", filterRows);
   clearDates?.addEventListener("click", () => {
     if (dateMonth) dateMonth.value = "";
     if (dateDay) {

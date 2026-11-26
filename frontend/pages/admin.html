@@ -120,6 +120,16 @@
           </div>
         </header>
 
+        <section class="urgent-alert" id="urgent-alert" role="status" hidden>
+          <span class="urgent-alert-icon" aria-hidden="true">!</span>
+          <div class="urgent-alert-copy">
+            <strong>Administrative attention required</strong>
+            <p id="urgent-alert-message">Active incidents need review.</p>
+          </div>
+          <a href="#incidents">Review incidents <span aria-hidden="true">→</span></a>
+          <button class="urgent-alert-dismiss" type="button" aria-label="Dismiss alert">×</button>
+        </section>
+
         <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
           <div class="profile-dialog-content">
             <button class="profile-dialog-close" type="button" aria-label="Close profile">×</button>
@@ -277,6 +287,19 @@
             </article>
           </section>
 
+          <section class="panel sector-risk-panel" aria-labelledby="sector-risk-title">
+            <div class="sector-risk-heading">
+              <div>
+                <h2 id="sector-risk-title">Plant Sector Risk Overview</h2>
+                <p>Active locations ranked by current incident activity</p>
+              </div>
+              <a class="view-button" href="#sectors">Manage sectors</a>
+            </div>
+            <div class="sector-risk-grid" id="dashboard-sector-risk-grid" aria-live="polite">
+              <p class="sector-risk-empty">Loading plant sector status…</p>
+            </div>
+          </section>
+
           <section
             class="panel incidents-panel"
             id="dashboard-recent-incidents"
@@ -424,6 +447,28 @@
                   </div>
                 </div>
               </div>
+            </div>
+            <div class="incident-quickbar" aria-label="Incident quick filters and export">
+              <div class="incident-quick-filters">
+                <label>Status
+                  <select id="incident-quick-status" aria-label="Quick filter by status">
+                    <option value="all">All statuses</option>
+                    <option value="open">Open</option>
+                    <option value="pending">Pending</option>
+                    <option value="critical">Critical</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </label>
+                <label>From
+                  <input id="incident-date-from" type="date" aria-label="Filter incidents from date" />
+                </label>
+                <label>To
+                  <input id="incident-date-to" type="date" aria-label="Filter incidents to date" />
+                </label>
+              </div>
+              <button class="export-data-button" id="export-incidents" type="button">
+                <span aria-hidden="true">↓</span> Export Data
+              </button>
             </div>
             <div class="table-scroll">
               <table class="admin-data-table">

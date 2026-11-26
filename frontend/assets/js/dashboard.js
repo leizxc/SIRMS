@@ -135,6 +135,128 @@
       .join("");
   }
 
+  function renderUrgentAlert(incidents) {
+    const alert = document.getElementById("urgent-alert");
+    const message = document.getElementById("urgent-alert-message");
+    if (!alert || !message) return;
+    const activeCritical = incidents.filter(
+      (incident) =>
+        incident.status !== "Resolved" && incident.severity === "Critical",
+    ).length;
+    const pending = incidents.filter(
+      (incident) => incident.status === "Pending",
+    ).length;
+    alert.hidden = activeCritical + pending === 0;
+    if (!alert.hidden) {
+      const parts = [];
+      if (activeCritical)
+        parts.push(`${activeCritical} active critical ${activeCritical === 1 ? "case" : "cases"}`);
+      if (pending)
+        parts.push(`${pending} pending ${pending === 1 ? "report" : "reports"}`);
+      message.textContent = `${parts.join(" and ")} require immediate attention.`;
+    }
+  }
+
+  function renderSectorRisk(sectors, incidents) {
+    const grid = document.getElementById("dashboard-sector-risk-grid");
+    if (!grid) return;
+    const activeSectors = sectors
+      .filter((sector) => Number(sector.is_active) === 1)
+      .map((sector) => {
+        const related = incidents.filter(
+          (incident) => Number(incident.plant_sector_id) === Number(sector.id),
+        );
+        const open = related.filter((incident) => incident.status !== "Resolved");
+        const critical = open.filter((incident) => incident.severity === "Critical").length;
+        return { sector, openCount: open.length, critical };
+      })
+      .sort((a, b) => b.critical - a.critical || b.openCount - a.openCount || String(a.sector.sector_name).localeCompare(String(b.sector.sector_name)))
+      .slice(0, 8);
+
+    if (!activeSectors.length) {
+      grid.innerHTML = '<p class="sector-risk-empty">No active plant sectors found.</p>';
+      return;
+    }
+    grid.replaceChildren(
+      ...activeSectors.map(({ sector, openCount, critical }) => {
+        const card = document.createElement("article");
+        const riskTier = String(sector.risk_tier || "TIER 2").toUpperCase();
+        const level = critical ? "critical" : openCount || riskTier === "TIER 1" ? "watch" : "clear";
+        card.className = `sector-risk-card ${level}`;
+        const heading = document.createElement("div");
+        heading.className = "sector-risk-card-heading";
+        const name = document.createElement("h3");
+        name.textContent = sector.sector_name || "Plant sector";
+        const tier = document.createElement("span");
+        tier.className = "sector-risk-tier";
+        tier.textContent = riskTier;
+        heading.append(name, tier);
+        const status = document.createElement("p");
+        status.className = `sector-risk-status ${level}`;
+        status.textContent = critical
+          ? `${critical} critical ${critical === 1 ? "incident" : "incidents"}`
+          : openCount
+            ? `${openCount} open ${openCount === 1 ? "incident" : "incidents"}`
+            : riskTier === "TIER 1"
+              ? "Elevated-risk zone · no open incidents"
+              : "No open incidents";
+        card.append(heading, status);
+        return card;
+      }),
+    );
+  }
+
+  function addTableExportActions() {
+    document.querySelectorAll(".table-scroll, .reporter-table-wrap").forEach((container) => {
+      const table = container.querySelector("table");
+      if (!table || table.id === "admin-incident-table") return;
+      if (table.tBodies[0]?.id === "admin-incident-rows") return;
+      if (container.previousElementSibling?.classList.contains("table-export-bar")) return;
+      const bar = document.createElement("div");
+      bar.className = "table-export-bar";
+      const button = document.createElement("button");
+      button.className = "export-data-button";
+      button.type = "button";
+      button.textContent = "Export Data";
+      button.addEventListener("click", () => exportTable(table));
+      bar.append(button);
+      container.before(bar);
+    });
+  }
+
+  function exportTable(table, rowsOverride) {
+    const headers = [...(table.tHead?.rows[0]?.cells || [])].map((cell) => cell.innerText.trim());
+    const rows = rowsOverride || [...(table.tBodies[0]?.rows || [])].filter(
+      (row) => row.dataset.filteredOut !== "1" && !row.hasAttribute("data-filter-empty") && !row.querySelector("td[colspan]"),
+    );
+    const quote = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const csv = [headers, ...rows.map((row) => [...row.cells].map((cell) => cell.innerText.trim()))]
+      .map((record) => record.map(quote).join(","))
+      .join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${table.classList.contains("sector-table") ? "plant-sectors" : table.classList.contains("reporter-table") ? "accounts" : "incident-reports"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.querySelector(".urgent-alert-dismiss")?.addEventListener("click", () => {
+    document.getElementById("urgent-alert").hidden = true;
+  });
+
+  document.getElementById("export-incidents")?.addEventListener("click", () => {
+    const table = document.querySelector("#admin-incident-rows")?.closest("table");
+    if (!table) return;
+    const rows = [...table.tBodies[0].rows].filter(
+      (row) => row.dataset.filteredOut !== "1" && row.dataset.incidentId,
+    );
+    exportTable(table, rows);
+  });
+
   async function initializeDashboard() {
     const results = await Promise.allSettled([
       load(endpoints.incidents, "incidents"),
@@ -151,9 +273,14 @@
       renderSeverity(incidents);
       renderStatusSummary(incidents);
       renderRecentIncidents(incidents);
+      renderUrgentAlert(incidents);
+      if (sectorsResult.status === "fulfilled")
+        renderSectorRisk(sectorsResult.value, incidents);
     } else {
       recentRows.innerHTML =
         '<tr><td colspan="6">Unable to load recent incident reports.</td></tr>';
+      if (sectorsResult.status === "fulfilled")
+        renderSectorRisk(sectorsResult.value, []);
       window.showAdminToast?.(
         incidentsResult.reason?.message ||
           "Unable to load dashboard incidents.",
@@ -166,6 +293,11 @@
       setCount("dashboard-stat-reporters", reportersResult.value, true);
     if (sectorsResult.status === "fulfilled")
       setCount("dashboard-stat-sectors", sectorsResult.value, true);
+    if (sectorsResult.status === "rejected") {
+      const grid = document.getElementById("dashboard-sector-risk-grid");
+      if (grid) grid.innerHTML = '<p class="sector-risk-empty">Unable to load plant sector activity.</p>';
+    }
+    addTableExportActions();
   }
 
   initializeDashboard();
