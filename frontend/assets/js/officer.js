@@ -1,3 +1,5 @@
+import { getCurrentProfile } from "./supabase-client.js";
+
 (() => {
   "use strict";
 
@@ -282,11 +284,7 @@
 
   async function start() {
     try {
-      const response = await fetch("../../backend/public/auth/me.php", {
-        credentials: "same-origin",
-        headers: { Accept: "application/json" },
-      });
-      const result = await response.json();
+      const result = await getCurrentProfile();
       const role = String(result.role || "").toUpperCase();
       if (role === "ADMIN") {
         window.location.replace("admin.html");
@@ -297,7 +295,6 @@
         return;
       }
       if (
-        !response.ok ||
         !result.ok ||
         !["OFFICER", "OFFICERS", "SAFETY_OFFICER"].includes(role)
       ) {

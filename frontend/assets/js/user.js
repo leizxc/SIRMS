@@ -1,3 +1,5 @@
+import { getCurrentProfile } from "./supabase-client.js";
+
 (() => {
   "use strict";
 
@@ -5,12 +7,8 @@
   const avatar = document.querySelector(".reporter-avatar");
   if (!nameElement || !avatar) return;
 
-  fetch("../../backend/public/auth/me.php", {
-    credentials: "same-origin",
-    headers: { Accept: "application/json" },
-  })
-    .then(async (response) => {
-      const result = await response.json();
+  getCurrentProfile()
+    .then((result) => {
       const role = String(result.role || "").toUpperCase();
       if (role === "ADMIN") {
         window.location.replace("admin.html");
@@ -21,7 +19,6 @@
         return;
       }
       if (
-        !response.ok ||
         !result.ok ||
         !["USER", "USERS", "REPORTER"].includes(role)
       ) {

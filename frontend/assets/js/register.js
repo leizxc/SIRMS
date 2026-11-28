@@ -1,3 +1,5 @@
+import { supabase } from "./supabase-client.js";
+
 (() => {
   "use strict";
   const form = document.querySelector(".register-form");
@@ -47,10 +49,7 @@
           ? "../assets/icons/eye-close-up.png"
           : "../assets/icons/closed-eyes.png";
       toggle.setAttribute("aria-pressed", String(show));
-      toggle.setAttribute(
-        "aria-label",
-        show ? "Hide password" : "Show password",
-      );
+      toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
     });
   });
 
@@ -66,25 +65,34 @@
     message.className = "register-message";
     message.textContent = "Creating your account…";
     submit.disabled = true;
+
     try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        credentials: "same-origin",
-        headers: { Accept: "application/json" },
+      const formData = new FormData(form);
+      const { data, error } = await supabase.auth.signUp({
+        email: String(formData.get("email")).trim().toLowerCase(),
+        password: String(formData.get("password")),
+        options: {
+          emailRedirectTo: new URL("login.html", window.location.href).href,
+          data: {
+            username: String(formData.get("username")).trim().replace(/^@+/, ""),
+            first_name: String(formData.get("first_name")).trim(),
+            last_name: String(formData.get("last_name")).trim(),
+          },
+        },
       });
-      const result = await response.json();
-      message.textContent = result.message || "Unable to register.";
-      message.classList.add(result.ok ? "is-success" : "is-error");
-      if (result.ok) {
-        form.reset();
-        window.setTimeout(() => {
-          window.location.href = "login.html";
-        }, 1200);
+      if (error) throw error;
+
+      form.reset();
+      message.classList.add("is-success");
+      if (data.session) {
+        message.textContent = "Account created. You can now sign in.";
+        window.setTimeout(() => (window.location.href = "login.html"), 1200);
+      } else {
+        message.textContent =
+          "Account created. Check your email to confirm it, then sign in.";
       }
-    } catch {
-      message.textContent =
-        "Cannot reach the registration service. Make sure Apache and PHP are running in XAMPP.";
+    } catch (error) {
+      message.textContent = error.message || "Unable to register this account.";
       message.classList.add("is-error");
     } finally {
       submit.disabled = false;

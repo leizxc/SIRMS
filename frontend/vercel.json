@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node scripts/build-supabase-config.cjs",
+  "outputDirectory": ".",
   "redirects": [
     {
       "source": "/",

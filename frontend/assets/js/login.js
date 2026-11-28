@@ -1,29 +1,26 @@
+import { supabase } from "./supabase-client.js";
+
 (() => {
   "use strict";
 
   const loginSection = document.querySelector("#login");
-  const usernameInput = document.querySelector('input[name="username"]');
+  const emailInput = document.querySelector('input[name="email"]');
   const passwordInput = document.querySelector("#password");
   const passwordToggle = document.querySelector(".password-toggle");
   const loginForm = document.querySelector(".login-form");
   const loginMessage = document.querySelector(".login-message");
   const submitButton = loginForm?.querySelector('[type="submit"]');
 
-  // Route all actions that require an account to the login form.
   document.querySelectorAll('a[href="#login"]').forEach((link) => {
     link.addEventListener("click", (event) => {
       if (!loginSection) return;
       event.preventDefault();
       history.replaceState(null, "", "#login");
       loginSection.scrollIntoView({ behavior: "smooth", block: "center" });
-      window.setTimeout(
-        () => usernameInput?.focus({ preventScroll: true }),
-        250,
-      );
+      window.setTimeout(() => emailInput?.focus({ preventScroll: true }), 250);
     });
   });
 
-  // Toggle password visibility and keep the control accessible to screen readers.
   passwordToggle?.addEventListener("click", () => {
     if (!passwordInput) return;
     const showPassword = passwordInput.type === "password";
@@ -40,7 +37,6 @@
     );
   });
 
-  // Send credentials to the PHP login endpoint and keep the response in the page.
   loginForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!loginMessage || !submitButton) return;
@@ -51,43 +47,46 @@
     submitButton.disabled = true;
 
     try {
-      const response = await fetch(loginForm.action, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          username: loginForm.elements.username.value.trim(),
-          password: loginForm.elements.password.value,
-          remember: loginForm.elements.remember.checked,
-        }),
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginForm.elements.email.value.trim().toLowerCase(),
+        password: loginForm.elements.password.value,
       });
-      const result = await response.json();
-      loginMessage.textContent =
-        result.ok && result.role
-          ? `Login successful. Signed in as ${result.role}.`
-          : result.message || "Unable to sign in.";
-      loginMessage.classList.add(result.ok ? "is-success" : "is-error");
-      if (result.ok) {
-        loginForm.elements.password.value = "";
-        if (String(result.role || "").toUpperCase() === "ADMIN") {
-          window.location.href = "admin.html";
-        } else if (
-          ["USER", "USERS", "REPORTER"].includes(
-            String(result.role || "").toUpperCase(),
-          )
-        ) {
-          window.location.href = "user.html";
-        } else if (
-          ["OFFICER", "OFFICERS", "SAFETY_OFFICER"].includes(
-            String(result.role || "").toUpperCase(),
-          )
-        ) {
-          window.location.href = "officer.html";
-        }
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await supabase
+        .from("users")
+        .select("role, is_active")
+        .eq("auth_user_id", data.user.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+      if (!profile || !profile.is_active) {
+        await supabase.auth.signOut();
+        throw new Error(
+          "Your account profile is missing or inactive. Contact the administrator.",
+        );
       }
+
+      const role = String(profile.role || "").toUpperCase();
+      loginForm.elements.password.value = "";
+      loginMessage.textContent = `Login successful. Signed in as ${role}.`;
+      loginMessage.classList.add("is-success");
+
+      const destinations = {
+        ADMIN: "admin.html",
+        USER: "user.html",
+        USERS: "user.html",
+        REPORTER: "user.html",
+        OFFICER: "officer.html",
+        OFFICERS: "officer.html",
+        SAFETY_OFFICER: "officer.html",
+      };
+      const destination = destinations[role];
+      if (!destination) throw new Error("This account has no supported role.");
+      window.setTimeout(() => (window.location.href = destination), 350);
     } catch (error) {
       loginMessage.textContent =
-        "Cannot reach the login service. Make sure Apache and PHP are running in XAMPP.";
+        error.message || "Unable to sign in. Check your email and password.";
       loginMessage.classList.add("is-error");
     } finally {
       submitButton.disabled = false;
