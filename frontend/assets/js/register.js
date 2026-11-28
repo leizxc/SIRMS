@@ -1,4 +1,5 @@
 import { supabase } from "./supabase-client.js";
+import { supabaseConfig } from "./supabase-config.js";
 
 (() => {
   "use strict";
@@ -72,7 +73,7 @@ import { supabase } from "./supabase-client.js";
         email: String(formData.get("email")).trim().toLowerCase(),
         password: String(formData.get("password")),
         options: {
-          emailRedirectTo: new URL("login.html", window.location.href).href,
+          emailRedirectTo: new URL("/pages/login.html", supabaseConfig.siteUrl).href,
           data: {
             username: String(formData.get("username")).trim().replace(/^@+/, ""),
             first_name: String(formData.get("first_name")).trim(),
