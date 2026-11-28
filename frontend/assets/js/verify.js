@@ -4,26 +4,22 @@ import { supabase } from "./supabase-client.js";
   "use strict";
 
   const form = document.querySelector(".verify-form");
-  const emailInput = document.getElementById("verify-email");
-  const tokenInput = document.getElementById("verify-code");
+  const emailDisplay = document.getElementById("verify-email");
+  const codeInput = document.getElementById("verify-code");
+  const otpGroup = document.querySelector(".otp-inputs");
   const message = document.querySelector(".register-message");
   const submit = form?.querySelector('[type="submit"]');
   const resend = document.querySelector(".resend-button");
-  if (!form || !emailInput || !tokenInput || !message || !submit || !resend) return;
+  const digits = [...(otpGroup?.querySelectorAll(".otp-digit") || [])];
+
+  if (!form || !emailDisplay || !codeInput || !otpGroup || !message || !submit || !resend || !digits.length) return;
 
   const params = new URLSearchParams(window.location.search);
   const email = (
     params.get("email") || sessionStorage.getItem("sirms.pending-signup-email") || ""
   ).trim().toLowerCase();
-  emailInput.value = email;
-
-  if (!email) {
-    message.hidden = false;
-    message.className = "register-message is-error";
-    message.textContent = "No pending email was found. Please register first.";
-    submit.disabled = true;
-    resend.disabled = true;
-  }
+  const otpLength = digits.length;
+  emailDisplay.textContent = email || "No pending email found";
 
   function showMessage(text, success = false) {
     message.hidden = false;
@@ -31,17 +27,93 @@ import { supabase } from "./supabase-client.js";
     message.textContent = text;
   }
 
+  function syncToken() {
+    codeInput.value = digits.map((input) => input.value).join("");
+    return codeInput.value;
+  }
+
+  function clearCode() {
+    digits.forEach((input) => (input.value = ""));
+    syncToken();
+    digits[0].focus();
+  }
+
+  function fillCode(value, startAt = 0) {
+    const numbers = value.replace(/\D/g, "").slice(0, otpLength);
+    if (numbers.length === otpLength) {
+      digits.forEach((input, index) => (input.value = numbers[index]));
+    } else {
+      [...numbers].forEach((number, offset) => {
+        const target = startAt + offset;
+        if (digits[target]) digits[target].value = number;
+      });
+    }
+    syncToken();
+    const nextEmpty = digits.findIndex((input) => !input.value);
+    digits[nextEmpty === -1 ? otpLength - 1 : nextEmpty].focus();
+  }
+
+  digits.forEach((input, index) => {
+    input.addEventListener("input", () => {
+      const value = input.value.replace(/\D/g, "");
+      if (value.length > 1) {
+        fillCode(value, index);
+        return;
+      }
+      input.value = value.slice(-1);
+      syncToken();
+      if (input.value && index < otpLength - 1) digits[index + 1].focus();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Backspace") {
+        if (!input.value && index > 0) {
+          event.preventDefault();
+          digits[index - 1].value = "";
+          syncToken();
+          digits[index - 1].focus();
+        }
+      } else if (event.key === "ArrowLeft" && index > 0) {
+        event.preventDefault();
+        digits[index - 1].focus();
+      } else if (event.key === "ArrowRight" && index < otpLength - 1) {
+        event.preventDefault();
+        digits[index + 1].focus();
+      } else if (event.key === "Delete") {
+        input.value = "";
+        syncToken();
+      }
+    });
+
+    input.addEventListener("paste", (event) => {
+      event.preventDefault();
+      const pasted = event.clipboardData?.getData("text") || "";
+      fillCode(pasted, index);
+    });
+  });
+
+  if (!email) {
+    showMessage("No pending email was found. Please register first.");
+    submit.disabled = true;
+    resend.disabled = true;
+    digits.forEach((input) => (input.disabled = true));
+  }
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!email) return;
+
+    const token = syncToken();
+    if (token.length !== otpLength) {
+      showMessage(`Enter all ${otpLength} digits from the email.`);
+      digits.find((input) => !input.value)?.focus();
+      return;
+    }
+
     submit.disabled = true;
     showMessage("Checking your code…", true);
     try {
-      const { error } = await supabase.auth.verifyOtp({
-        email,
-        token: tokenInput.value.trim(),
-        type: "email",
-      });
+      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
       if (error) throw error;
 
       await supabase.auth.signOut();
@@ -61,6 +133,7 @@ import { supabase } from "./supabase-client.js";
     try {
       const { error } = await supabase.auth.resend({ type: "signup", email });
       if (error) throw error;
+      clearCode();
       showMessage("A new verification code was sent. Check your inbox.", true);
     } catch (error) {
       showMessage(error.message || "Unable to send another code right now.");

@@ -1,0 +1,177 @@
+.verify-page .register-layout {
+  min-height: 100svh;
+  grid-template-columns: 1fr;
+}
+
+.verify-page .form-panel {
+  min-height: 100svh;
+  padding: 32px 20px;
+}
+
+.verify-card {
+  width: min(100%, 500px);
+  padding: clamp(26px, 5vw, 42px);
+}
+
+.verify-kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--blue);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.verify-card .form-intro h1 {
+  font-size: clamp(1.7rem, 4vw, 2rem);
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+
+.verify-card .form-intro p {
+  max-width: 360px;
+}
+
+.verify-form {
+  display: grid;
+  gap: 22px;
+}
+
+.verify-email-block {
+  display: grid;
+  gap: 8px;
+}
+
+.verify-email {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+  padding: 12px 15px;
+  border: 1px solid #e1e9f5;
+  border-radius: 12px;
+  color: #33445e;
+  background: #f6f9fe;
+  font-size: 0.97rem;
+  font-weight: 700;
+}
+
+.otp-group {
+  gap: 10px;
+}
+
+.otp-inputs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 11px);
+  width: 100%;
+}
+
+.otp-digit {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid #d5dfec;
+  border-radius: 12px;
+  outline: 0;
+  color: #14233d;
+  background: #f8faff;
+  box-shadow: 0 2px 5px rgba(20, 35, 55, 0.045);
+  font-size: clamp(1.05rem, 4vw, 1.45rem);
+  font-weight: 800;
+  text-align: center;
+  caret-color: var(--blue);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.otp-digit:hover {
+  border-color: #aebfda;
+}
+
+.otp-digit:focus {
+  border-color: var(--blue);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(40, 100, 237, 0.15);
+}
+
+.otp-digit:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.otp-hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.verify-card .submit-button {
+  width: 100%;
+}
+
+.verify-card .register-message {
+  margin-top: 16px;
+}
+
+.verify-card .login-link {
+  margin-top: 20px;
+}
+
+.resend-link {
+  color: #53637a;
+}
+
+.resend-button {
+  display: inline;
+  padding: 0 0 0 3px;
+  border: 0;
+  color: var(--blue);
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.resend-button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resend-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.verify-card .back-link {
+  margin-top: 12px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 420px) {
+  .verify-page .form-panel {
+    padding: 18px 12px;
+  }
+
+  .verify-card {
+    padding: 25px 18px;
+    border-radius: 20px;
+  }
+
+  .otp-inputs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .otp-digit {
+    min-height: 48px;
+    aspect-ratio: auto;
+    border-radius: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-digit {
+    transition: none;
+  }
+}
