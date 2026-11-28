@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#edf5ff" />
+    <title>Verify Email — SafeSite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/register.css" />
+    <style>
+      .register-layout { grid-template-columns: 1fr; }
+      .verify-form { display: grid; gap: 14px; }
+      .verify-form input[readonly] { color: #687990; }
+      .resend-button {
+        border: 0; padding: 8px; background: transparent; color: #2864ed;
+        font: inherit; font-weight: 700; cursor: pointer;
+      }
+      .resend-button:disabled { cursor: wait; opacity: .65; }
+    </style>
+  </head>
+  <body class="register-page">
+    <main class="register-layout">
+      <section class="form-panel" aria-label="Verify email">
+        <div class="register-card">
+          <header class="form-intro">
+            <h1>CHECK YOUR EMAIL</h1>
+            <p>Enter the verification code we sent to your email address.</p>
+          </header>
+          <form class="verify-form">
+            <div class="field-group">
+              <label class="field-label" for="verify-email">Email address</label>
+              <label class="input-wrap">
+                <input id="verify-email" name="email" type="email" readonly required />
+              </label>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="verify-code">Verification code</label>
+              <label class="input-wrap">
+                <input
+                  id="verify-code"
+                  name="token"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  placeholder="Enter the code from your email"
+                  maxlength="8"
+                  required
+                />
+              </label>
+            </div>
+            <button class="submit-button" type="submit">Verify email</button>
+          </form>
+          <p class="register-message" role="status" aria-live="polite" hidden></p>
+          <p class="login-link">
+            Didn't receive a code?
+            <button class="resend-button" type="button">Send another code</button>
+          </p>
+          <p class="login-link"><a class="text-link" href="register.html">Back to registration</a></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="../assets/js/verify.js"></script>
+  </body>
+</html>

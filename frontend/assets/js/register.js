@@ -1,5 +1,4 @@
 import { supabase } from "./supabase-client.js";
-import { supabaseConfig } from "./supabase-config.js";
 
 (() => {
   "use strict";
@@ -73,7 +72,6 @@ import { supabaseConfig } from "./supabase-config.js";
         email: String(formData.get("email")).trim().toLowerCase(),
         password: String(formData.get("password")),
         options: {
-          emailRedirectTo: new URL("/pages/login.html", supabaseConfig.siteUrl).href,
           data: {
             username: String(formData.get("username")).trim().replace(/^@+/, ""),
             first_name: String(formData.get("first_name")).trim(),
@@ -83,15 +81,17 @@ import { supabaseConfig } from "./supabase-config.js";
       });
       if (error) throw error;
 
-      form.reset();
-      message.classList.add("is-success");
-      if (data.session) {
-        message.textContent = "Account created. You can now sign in.";
-        window.setTimeout(() => (window.location.href = "login.html"), 1200);
-      } else {
-        message.textContent =
-          "Account created. Check your email to confirm it, then sign in.";
+      if (data.user?.identities?.length === 0) {
+        throw new Error(
+          "An account may already exist with this email. Try signing in or use a different email.",
+        );
       }
+
+      const emailAddress = String(formData.get("email")).trim().toLowerCase();
+      sessionStorage.setItem("sirms.pending-signup-email", emailAddress);
+      message.classList.add("is-success");
+      message.textContent = "We sent a verification code to your email.";
+      window.setTimeout(() => (window.location.href = "verify.html"), 700);
     } catch (error) {
       message.textContent = error.message || "Unable to register this account.";
       message.classList.add("is-error");

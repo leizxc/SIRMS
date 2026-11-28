@@ -11,6 +11,12 @@ import { supabase } from "./supabase-client.js";
   const loginMessage = document.querySelector(".login-message");
   const submitButton = loginForm?.querySelector('[type="submit"]');
 
+  if (new URLSearchParams(window.location.search).get("verified") === "1") {
+    loginMessage.hidden = false;
+    loginMessage.className = "login-message is-success";
+    loginMessage.textContent = "Email confirmed. You can now sign in.";
+  }
+
   document.querySelectorAll('a[href="#login"]').forEach((link) => {
     link.addEventListener("click", (event) => {
       if (!loginSection) return;
