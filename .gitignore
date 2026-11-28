@@ -23,4 +23,12 @@ Thumbs.db
 *.tmp
 *.temp
 
-# 
+# FOLDER DATABASE
+.supabase
+
+# Supabase migrations and project files
+/supabase/
+
+# Backend database migrations
+/backend/config/migrations/
+
