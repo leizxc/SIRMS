@@ -4,7 +4,7 @@ import { supabase } from "./supabase-client.js";
   "use strict";
 
   const loginSection = document.querySelector("#login");
-  const emailInput = document.querySelector('input[name="email"]');
+  const emailInput = document.querySelector('input[name="identifier"]');
   const passwordInput = document.querySelector("#password");
   const passwordToggle = document.querySelector(".password-toggle");
   const loginForm = document.querySelector(".login-form");
@@ -53,11 +53,33 @@ import { supabase } from "./supabase-client.js";
     submitButton.disabled = true;
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: loginForm.elements.email.value.trim().toLowerCase(),
-        password: loginForm.elements.password.value,
-      });
-      if (error) throw error;
+      const identifier = loginForm.elements.identifier.value.trim();
+      const password = loginForm.elements.password.value;
+      let data;
+
+      if (identifier.includes("@")) {
+        const { data: authData, error } = await supabase.auth.signInWithPassword({
+          email: identifier.toLowerCase(),
+          password,
+        });
+        if (error) throw error;
+        data = authData;
+      } else {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: identifier.replace(/^@+/, ""), password }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to sign in.");
+
+        const { data: authData, error } = await supabase.auth.setSession({
+          access_token: result.access_token,
+          refresh_token: result.refresh_token,
+        });
+        if (error) throw error;
+        data = authData;
+      }
 
       const { data: profile, error: profileError } = await supabase
         .from("users")

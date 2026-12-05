@@ -19,7 +19,33 @@ import { supabase } from "./supabase-client.js";
     params.get("email") || sessionStorage.getItem("sirms.pending-signup-email") || ""
   ).trim().toLowerCase();
   const otpLength = digits.length;
+  const resendCooldownMs = 60_000;
+  const resendCooldownKey = `sirms.verify-resend-until:${email}`;
+  let resendTimer;
+  let resendInFlight = false;
   emailDisplay.textContent = email || "No pending email found";
+
+  function updateResendButton() {
+    const resendUntil = Number(sessionStorage.getItem(resendCooldownKey) || 0);
+    const secondsLeft = Math.max(0, Math.ceil((resendUntil - Date.now()) / 1000));
+    resend.disabled = resendInFlight || !email || secondsLeft > 0;
+    resend.textContent = secondsLeft > 0
+      ? `Send another code in ${secondsLeft}s`
+      : "Send another code";
+
+    if (secondsLeft > 0 && !resendTimer) {
+      resendTimer = window.setInterval(() => {
+        if (Date.now() >= resendUntil) {
+          window.clearInterval(resendTimer);
+          resendTimer = undefined;
+          sessionStorage.removeItem(resendCooldownKey);
+        }
+        updateResendButton();
+      }, 1000);
+    }
+  }
+
+  updateResendButton();
 
   function showMessage(text, success = false) {
     message.hidden = false;
@@ -118,6 +144,7 @@ import { supabase } from "./supabase-client.js";
 
       await supabase.auth.signOut();
       sessionStorage.removeItem("sirms.pending-signup-email");
+      sessionStorage.removeItem(resendCooldownKey);
       showMessage("Email confirmed. Taking you to login…", true);
       window.setTimeout(() => (window.location.href = "login.html?verified=1"), 900);
     } catch (error) {
@@ -128,17 +155,21 @@ import { supabase } from "./supabase-client.js";
   });
 
   resend.addEventListener("click", async () => {
-    if (!email) return;
-    resend.disabled = true;
+    if (!email || resendInFlight || resend.disabled) return;
+    resendInFlight = true;
+    updateResendButton();
     try {
       const { error } = await supabase.auth.resend({ type: "signup", email });
       if (error) throw error;
       clearCode();
+      sessionStorage.setItem(resendCooldownKey, String(Date.now() + resendCooldownMs));
       showMessage("A new verification code was sent. Check your inbox.", true);
+      updateResendButton();
     } catch (error) {
       showMessage(error.message || "Unable to send another code right now.");
     } finally {
-      window.setTimeout(() => (resend.disabled = false), 3000);
+      resendInFlight = false;
+      updateResendButton();
     }
   });
 })();
